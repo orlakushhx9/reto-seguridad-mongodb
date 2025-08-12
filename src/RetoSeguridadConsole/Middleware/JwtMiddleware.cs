@@ -23,10 +23,19 @@ namespace RetoSeguridadConsole.Middleware
 
             if (token != null)
             {
-                var principal = _jwtService.ValidateToken(token);
-                if (principal != null)
+                try
                 {
-                    context.User = principal;
+                    var principal = _jwtService.ValidateToken(token);
+                    if (principal != null)
+                    {
+                        context.User = principal;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Log the error for debugging
+                    var logger = context.RequestServices.GetService<ILogger<JwtMiddleware>>();
+                    logger?.LogWarning("JWT validation failed: {Error}", ex.Message);
                 }
             }
 
